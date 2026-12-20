@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">صوت ستيك</string>
+    <string name="nav_studio">الاستوديو</string>
+    <string name="nav_packs">الحزم</string>
+    <string name="nav_guide">الدليل</string>
+    <string name="studio_tagline">استوديو الملصقات الصوتية</string>
+    <string name="studio_headline">حوّل أي فيديو إلى ملصق واتساب</string>
+    <string name="studio_subtitle">عزل تلقائي لأفضل لحظة صوتية وضغط ذكي مطابق لمواصفات واتساب</string>
+    <string name="btn_pick_video">اختر فيديو من الجهاز</string>
+    <string name="btn_import_link">استيراد من رابط</string>
+    <string name="btn_add_to_whatsapp">إضافة إلى واتساب</string>
+    <string name="btn_add_to_whatsapp_business">إضافة إلى واتساب للأعمال</string>
+    <string name="btn_share_sound_clip">مشاركة بالصوت في واتساب</string>
+    <string name="btn_share_audio_only">مشاركة المقطع الصوتي فقط</string>
+    <string name="btn_convert_save">تحويل إلى ملصق وحفظ</string>
+    <string name="btn_smart_select">اختيار ذكي</string>
+    <string name="btn_create_pack">حزمة جديدة</string>
+    <string name="whatsapp_not_installed">تطبيق واتساب غير مثبت على هذا الجهاز</string>
+    <string name="pack_min_hint">يحتاج واتساب إلى 3 ملصقات على الأقل في الحزمة</string>
+    <string name="cd_app_logo">شعار صوت ستيك</string>
+    <string name="cd_hero_banner">صورة الاستوديو الرئيسية</string>
+    <string name="cd_empty_packs">لا توجد حزم ملصقات بعد</string>
+    <string name="cd_back">رجوع</string>
+    <string name="cd_play_preview">تشغيل المعاينة</string>
+    <string name="cd_pause_preview">إيقاف المعاينة</string>
+    <string name="cd_toggle_mute">كتم أو تشغيل الصوت</string>
+    <string name="cd_delete_sticker">حذف الملصق</string>
+    <string name="cd_create_pack">إنشاء حزمة جديدة</string>
+</resources>

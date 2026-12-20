@@ -1,0 +1,6 @@
+{
+  "name": "صوت ستيك",
+  "description": "حوّل أي فيديو إلى ملصقات واتساب متحركة ومعزولة الصوت بذكاء مع دفع مباشر إلى واتساب.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
