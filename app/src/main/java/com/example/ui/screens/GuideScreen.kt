@@ -61,12 +61,12 @@ fun GuideScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = "الدليل والإعدادات",
+                    text = "Guide & Settings",
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    text = "تخصيص التحويل الذكي وفحص جاهزية واتساب",
+                    text = "Tune defaults and check WhatsApp compatibility",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -85,29 +85,29 @@ fun GuideScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(
-                        text = "حالة التوافق على جهازك",
+                        text = "Device compatibility",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
                     StatusRow(
-                        label = "واتساب (WhatsApp)",
+                        label = "WhatsApp",
                         ok = whatsAppInstalled,
-                        statusText = if (whatsAppInstalled) "مثبت وجاهز" else "غير مثبت",
+                        statusText = if (whatsAppInstalled) "Installed & ready" else "Not installed",
                     )
                     StatusRow(
-                        label = "واتساب للأعمال (Business)",
+                        label = "WhatsApp Business",
                         ok = whatsAppBusinessInstalled,
-                        statusText = if (whatsAppBusinessInstalled) "مثبت وجاهز" else "غير مثبت",
+                        statusText = if (whatsAppBusinessInstalled) "Installed & ready" else "Not installed",
                     )
                     StatusRow(
-                        label = "إصدار أندرويد",
+                        label = "Android version",
                         ok = true,
                         statusText = "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
                     )
                     StatusRow(
-                        label = "صلاحيات التخزين",
+                        label = "Storage privacy",
                         ok = true,
-                        statusText = "آمن (بدون أذونات واسعة)",
+                        statusText = "Safe (zero broad permissions)",
                     )
                 }
             }
@@ -134,14 +134,14 @@ fun GuideScreen(
                             tint = MaterialTheme.colorScheme.primary,
                         )
                         Text(
-                            text = "إعدادات التحويل الافتراضية",
+                            text = "Default conversion settings",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
                     }
 
                     Text(
-                        text = "المدة الافتراضية عند فتح فيديو جديد",
+                        text = "Default clip length when opening a video",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -150,7 +150,7 @@ fun GuideScreen(
                             FilterChip(
                                 selected = settings.defaultDurationSec == sec,
                                 onClick = { onDurationChange(sec) },
-                                label = { Text("$sec ثوانٍ") },
+                                label = { Text("${sec}s") },
                             )
                         }
                     }
@@ -158,15 +158,15 @@ fun GuideScreen(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                     PreferenceSwitchRow(
-                        title = "العزل الصوتي التلقائي",
-                        subtitle = "يبحث تلقائياً عن أعلى طاقة صوتية في الفيديو",
+                        title = "Auto-detect audio highlight",
+                        subtitle = "Automatically picks the loudest energy peak in the video",
                         checked = settings.smartAutoSelect,
                         onCheckedChange = onSmartAutoChange,
                     )
 
                     PreferenceSwitchRow(
-                        title = "إطار أبيض دائري للملصقات",
-                        subtitle = "يضيف حافة واضحة مناسبة لخلفيات واتساب",
+                        title = "Rounded white sticker border",
+                        subtitle = "Adds a crisp frame for WhatsApp chat backgrounds",
                         checked = settings.roundedStickerBorder,
                         onCheckedChange = onRoundedBorderChange,
                     )
@@ -174,7 +174,7 @@ fun GuideScreen(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                     Text(
-                        text = "جودة الضغط الافتراضية",
+                        text = "Default compression quality",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -212,17 +212,17 @@ fun GuideScreen(
                             tint = MaterialTheme.colorScheme.tertiary,
                         )
                         Text(
-                            text = "متطلبات ملصقات واتساب الرسمية",
+                            text = "WhatsApp sticker requirements",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
                     }
-                    SpecRow("الأبعاد", "512 × 512 بكسل مربعة")
-                    SpecRow("الصيغة", "Animated WebP متحرك")
-                    SpecRow("الحجم الأقصى", "500 كيلوبايت لكل ملصق")
-                    SpecRow("المدة القصوى", "10 ثوانٍ أو أقل")
-                    SpecRow("حجم الحزمة", "من 3 إلى 30 ملصقاً")
-                    SpecRow("أيقونة الحزمة", "PNG بمقاس 96 × 96 (≤ 50 KB)")
+                    SpecRow("Dimensions", "512 x 512 px square")
+                    SpecRow("Format", "Animated WebP")
+                    SpecRow("Max file size", "500 KB per sticker")
+                    SpecRow("Max duration", "10 seconds or less")
+                    SpecRow("Pack size", "3 to 30 stickers")
+                    SpecRow("Tray icon", "96 x 96 PNG (<= 50 KB)")
 
                     Surface(
                         shape = RoundedCornerShape(14.dp),
@@ -230,7 +230,7 @@ fun GuideScreen(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(
-                            text = "ملاحظة حول الصوت: واجهة حزم واتساب الخارجية تقبل صيغة Animated WebP بدون مسار صوتي مدمج حالياً، لذلك يحفظ «صوت ستيك» مع كل ملصق مقطع فيديو مربع MP4 ومقطعاً صوتياً معزولاً لتتمكن من إرسال نفس اللحظة بالصوت فوراً إلى واتساب.",
+                            text = "Note on audio: WhatsApp's public sticker pack API accepts Animated WebP without embedded audio tracks. SoundStick saves a matching square MP4 and isolated audio file alongside every sticker so you can share the exact sound moment directly into WhatsApp chats.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.padding(12.dp),
@@ -258,7 +258,7 @@ fun GuideScreen(
                         tint = MaterialTheme.colorScheme.primary,
                     )
                     Text(
-                        text = "خصوصيتك أولاً: كل عمليات تحليل الصوت وقص الفيديو وضغط WebP تتم محلياً داخل جهازك دون رفع الملفات لأي خادم خارجي. أما روابط YouTube و Facebook فيتم احترام سياسات منصاتها دون تحميل غير مصرح به.",
+                        text = "Privacy first: all audio analysis, video trimming, and WebP compression run locally on your device without uploading files. YouTube and Facebook links respect platform policies without unauthorized stream downloads.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

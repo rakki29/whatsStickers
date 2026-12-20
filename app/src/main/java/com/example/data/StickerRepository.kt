@@ -30,9 +30,9 @@ class StickerRepository(
         return File(getPackDirectory(packId), fileName)
     }
 
-    suspend fun createPack(name: String, publisher: String = "صوت ستيك"): StickerPackEntity {
-        val cleanName = name.trim().ifBlank { "حزمة جديدة" }
-        val cleanPublisher = publisher.trim().ifBlank { "صوت ستيك" }
+    suspend fun createPack(name: String, publisher: String = "SoundStick"): StickerPackEntity {
+        val cleanName = name.trim().ifBlank { "New Pack" }
+        val cleanPublisher = publisher.trim().ifBlank { "SoundStick" }
         val id = "pack_${UUID.randomUUID().toString().replace("-", "").take(10)}"
         val pack = StickerPackEntity(
             identifier = id,
@@ -48,7 +48,7 @@ class StickerRepository(
     }
 
     suspend fun ensureDefaultPack(): StickerPackEntity {
-        return dao.getFirstPack() ?: createPack("ملصقاتي الصوتية", "صوت ستيك")
+        return dao.getFirstPack() ?: createPack("My Sound Stickers", "SoundStick")
     }
 
     suspend fun convertAndSaveSticker(
@@ -70,7 +70,7 @@ class StickerRepository(
             }
 
             val currentCount = dao.countStickersInPack(pack.identifier)
-            require(currentCount < 30) { "وصلت هذه الحزمة للحد الأقصى في واتساب (30 ملصقاً). أنشئ حزمة جديدة." }
+            require(currentCount < 30) { "This pack reached WhatsApp's limit of 30 stickers. Create a new pack." }
 
             val stickerId = "stk_${UUID.randomUUID().toString().replace("-", "").take(10)}"
             val packDir = getPackDirectory(pack.identifier)

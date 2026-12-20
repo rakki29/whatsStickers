@@ -1,5 +1,7 @@
 package com.example
 
+import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -24,6 +26,7 @@ import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.rounded.AutoAwesomeMosaic
 import androidx.compose.material.icons.rounded.Collections
 import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -32,6 +35,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -86,7 +90,7 @@ class MainActivity : ComponentActivity() {
         val incomingTextUrl = extractSharedUrl(intent)
 
         setContent {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 SawtStickTheme {
                     SawtStickApp(
                         viewModel = viewModel,
@@ -138,12 +142,64 @@ fun SawtStickApp(
     var showLinkSheet by remember { mutableStateOf(false) }
     var sharedUrlForSheet by remember { mutableStateOf("") }
     var previewStickerFromHome by remember { mutableStateOf<StickerEntity?>(null) }
+    var whatsAppResultDialog by remember { mutableStateOf<Pair<String, String>?>(null) }
 
     val whatsAppInstalled = remember(context) {
         WhatsAppIntegration.isPackageInstalled(context, WhatsAppIntegration.PACKAGE_WHATSAPP)
     }
     val whatsAppBusinessInstalled = remember(context) {
         WhatsAppIntegration.isPackageInstalled(context, WhatsAppIntegration.PACKAGE_WHATSAPP_BUSINESS)
+    }
+
+    // Launch WhatsApp ENABLE_STICKER_PACK via StartActivityForResult (NO FLAG_ACTIVITY_NEW_TASK!)
+    val addStickerPackLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        val validationError = result.data?.getStringExtra("validation_error")
+        when {
+            result.resultCode == Activity.RESULT_OK -> {
+                whatsAppResultDialog = "Added to WhatsApp!" to
+                    "Your sticker pack was sent to WhatsApp.\n\nTo find it: open any WhatsApp chat, tap the emoji icon, switch to the Stickers tab, and look for your pack icon along the top bar."
+            }
+            !validationError.isNullOrBlank() -> {
+                whatsAppResultDialog = "WhatsApp rejected the pack" to
+                    "Validation message from WhatsApp:\n$validationError"
+            }
+            else -> {
+                viewModel.showMessage("Adding was canceled inside WhatsApp")
+            }
+        }
+    }
+
+    val pushPackToWhatsApp: (com.example.data.StickerPackEntity, String) -> Unit = { pack, preferredPkg ->
+        val targetPkg = WhatsAppIntegration.resolveWhatsAppIntentTarget(context, preferredPkg)
+        if (targetPkg == null) {
+            whatsAppResultDialog = "WhatsApp not installed" to "Please install WhatsApp or WhatsApp Business on this device."
+        } else {
+            val packWithStickers = packs.find { it.pack.identifier == pack.identifier }
+            val stickerFiles = packWithStickers?.stickers?.map {
+                viewModel.resolveStickerFile(pack.identifier, it.webpFileName)
+            }.orEmpty()
+            val trayFile = viewModel.resolveStickerFile(pack.identifier, pack.trayIconFileName)
+            val preCheckError = WhatsAppIntegration.validatePackForWhatsApp(
+                context = context,
+                pack = pack,
+                stickerFiles = stickerFiles,
+                trayIconFile = trayFile,
+            )
+            if (preCheckError != null) {
+                whatsAppResultDialog = "Pack is not ready for WhatsApp" to preCheckError
+            } else {
+                try {
+                    val intent = WhatsAppIntegration.buildAddStickerPackIntent(pack, targetPkg)
+                    addStickerPackLauncher.launch(intent)
+                } catch (_: ActivityNotFoundException) {
+                    whatsAppResultDialog = "WhatsApp unavailable" to "Could not open WhatsApp's sticker import screen. Make sure WhatsApp is up to date."
+                } catch (e: Exception) {
+                    whatsAppResultDialog = "Failed to send pack" to (e.message ?: "Unexpected error")
+                }
+            }
+        }
     }
 
     // Zero-permission Photo Picker (Android 11+ / backported) + SAF fallback for Android 5–10
@@ -281,8 +337,7 @@ fun SawtStickApp(
                             } else {
                                 WhatsAppIntegration.PACKAGE_WHATSAPP_BUSINESS
                             }
-                            WhatsAppIntegration.launchAddPackToWhatsApp(context, pack, pkg)
-                                .onFailure { viewModel.showMessage(it.message ?: "واتساب غير مثبت") }
+                            pushPackToWhatsApp(pack, pkg)
                         },
                         onPickVideo = launchVideoPicker,
                     )
@@ -347,12 +402,11 @@ fun SawtStickApp(
                         },
                         onDeleteSticker = viewModel::deleteSticker,
                         onPushToWhatsApp = { pack, pkg ->
-                            WhatsAppIntegration.launchAddPackToWhatsApp(context, pack, pkg)
-                                .onFailure { viewModel.showMessage(it.message ?: "واتساب غير مثبت") }
+                            pushPackToWhatsApp(pack, pkg)
                         },
                         onShareSoundClip = { file, mime, pkg ->
                             WhatsAppIntegration.shareMediaFile(context, file, mime, pkg)
-                                .onFailure { viewModel.showMessage(it.message ?: "تعذرت المشاركة") }
+                                .onFailure { viewModel.showMessage(it.message ?: "Could not share clip") }
                         },
                     )
                 }
@@ -387,11 +441,24 @@ fun SawtStickApp(
             onDismiss = { previewStickerFromHome = null },
             onShareClip = { file, mime, pkg ->
                 WhatsAppIntegration.shareMediaFile(context, file, mime, pkg)
-                    .onFailure { viewModel.showMessage(it.message ?: "تعذرت المشاركة") }
+                    .onFailure { viewModel.showMessage(it.message ?: "Could not share clip") }
             },
             onDelete = {
                 viewModel.deleteSticker(sticker.id)
                 previewStickerFromHome = null
+            },
+        )
+    }
+
+    whatsAppResultDialog?.let { (title, message) ->
+        AlertDialog(
+            onDismissRequest = { whatsAppResultDialog = null },
+            title = { Text(title) },
+            text = { Text(message) },
+            confirmButton = {
+                TextButton(onClick = { whatsAppResultDialog = null }) {
+                    Text("OK")
+                }
             },
         )
     }

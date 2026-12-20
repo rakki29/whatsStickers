@@ -145,7 +145,7 @@ fun StudioScreen(
                                 ),
                         )
                         Text(
-                            text = if (whatsAppInstalled) "واتساب جاهز" else "$totalPacks حزم",
+                            text = if (whatsAppInstalled) "WhatsApp ready" else "$totalPacks packs",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = if (whatsAppInstalled) {
@@ -177,16 +177,16 @@ fun StudioScreen(
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize(),
                     )
-                    // Deep emerald atmospheric scrim protecting Arabic RTL headline contrast
+                    // Deep emerald atmospheric scrim protecting English LTR headline contrast
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
                             .background(
                                 Brush.horizontalGradient(
                                     colors = listOf(
-                                        HeroDeepStart.copy(alpha = 0.25f),
-                                        HeroDeepStart.copy(alpha = 0.86f),
                                         HeroDeepEnd.copy(alpha = 0.94f),
+                                        HeroDeepStart.copy(alpha = 0.84f),
+                                        HeroDeepStart.copy(alpha = 0.25f),
                                     ),
                                 ),
                             ),
@@ -214,7 +214,7 @@ fun StudioScreen(
                                     modifier = Modifier.size(15.dp),
                                 )
                                 Text(
-                                    text = "عزل صوتي تلقائي ذكي",
+                                    text = "Smart audio highlight detection",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = Color.White,
                                     fontWeight = FontWeight.Bold,
@@ -260,7 +260,7 @@ fun StudioScreen(
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = "من الجهاز",
+                                    text = "From device",
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
@@ -285,7 +285,7 @@ fun StudioScreen(
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = "من رابط",
+                                    text = "From link",
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
@@ -305,7 +305,7 @@ fun StudioScreen(
                 item {
                     SpecBadgePill(
                         icon = Icons.Rounded.AspectRatio,
-                        label = "512×512 WebP",
+                        label = "512x512 WebP",
                         containerColor = MaterialTheme.colorScheme.primaryContainer,
                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
@@ -313,7 +313,7 @@ fun StudioScreen(
                 item {
                     SpecBadgePill(
                         icon = Icons.Rounded.DataUsage,
-                        label = "≤ 500 KB",
+                        label = "<= 500 KB",
                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     )
@@ -321,7 +321,7 @@ fun StudioScreen(
                 item {
                     SpecBadgePill(
                         icon = Icons.Rounded.Timer,
-                        label = "≤ 10 ثوانٍ",
+                        label = "<= 10 sec",
                         containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                         contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                     )
@@ -329,7 +329,7 @@ fun StudioScreen(
                 item {
                     SpecBadgePill(
                         icon = Icons.AutoMirrored.Rounded.VolumeUp,
-                        label = "مقطع صوتي مرافق",
+                        label = "Companion sound clip",
                         containerColor = MaterialTheme.colorScheme.surfaceVariant,
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -346,12 +346,12 @@ fun StudioScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "آخر الملصقات المحوّلة",
+                        text = "Recent stickers",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        text = "عرض الحزم",
+                        text = "View packs",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
@@ -400,7 +400,7 @@ fun StudioScreen(
                             tint = MaterialTheme.colorScheme.secondary,
                         )
                         Text(
-                            text = "كيف يصنع التطبيق ملصقك الصوتي؟",
+                            text = "How SoundStick works",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
@@ -410,22 +410,22 @@ fun StudioScreen(
                         icon = Icons.Rounded.VideoLibrary,
                         tint = MaterialTheme.colorScheme.primary,
                         container = MaterialTheme.colorScheme.primaryContainer,
-                        title = "1. استيراد الفيديو",
-                        description = "اختر أي مقطع من هاتفك عبر منتقي الوسائط الآمن أو رابط MP4 مباشر.",
+                        title = "1. Import a video",
+                        description = "Pick any clip from your phone via the secure photo picker or paste a direct MP4 link.",
                     )
                     WorkflowStepRow(
                         icon = Icons.Rounded.GraphicEq,
                         tint = MaterialTheme.colorScheme.secondary,
                         container = MaterialTheme.colorScheme.secondaryContainer,
-                        title = "2. عزل تلقائي لأفضل لحظة",
-                        description = "يحلل التطبيق موجة الصوت الحقيقية لاختيار أنشط مقطع بطول 3–10 ثوانٍ.",
+                        title = "2. Auto-isolate the best moment",
+                        description = "Real audio waveform analysis highlights the loudest, punchiest 3–10s clip.",
                     )
                     WorkflowStepRow(
                         icon = Icons.Rounded.Send,
                         tint = MaterialTheme.colorScheme.tertiary,
                         container = MaterialTheme.colorScheme.tertiaryContainer,
-                        title = "3. دفع مباشر إلى واتساب",
-                        description = "يضغط WebP متحرك (≤500KB) مع مقطع صوتي مرافق للمشاركة الفورية.",
+                        title = "3. Push directly to WhatsApp",
+                        description = "Compresses animated WebP (<=500 KB) plus a companion audio clip for instant sharing.",
                     )
                 }
             }
@@ -450,7 +450,7 @@ fun StudioScreen(
                         modifier = Modifier.size(20.dp),
                     )
                     Text(
-                        text = "المعالجة تتم محلياً بالكامل على جهازك دون رفع فيديوهاتك إلى أي خادم.",
+                        text = "All video processing happens 100% locally on your device. Nothing is uploaded to external servers.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -487,7 +487,7 @@ private fun RecentStickerTile(
             ) {
                 AsyncImage(
                     model = previewFile,
-                    contentDescription = sticker.caption.ifBlank { "ملصق صوتي" },
+                    contentDescription = sticker.caption.ifBlank { "Sound sticker" },
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
                 )

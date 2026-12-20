@@ -29,7 +29,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -78,7 +77,7 @@ fun PacksScreen(
             ExtendedFloatingActionButton(
                 onClick = { showCreateDialog = true },
                 icon = { Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.cd_create_pack)) },
-                text = { Text("حزمة جديدة", fontWeight = FontWeight.Bold) },
+                text = { Text("New pack", fontWeight = FontWeight.Bold) },
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.testTag("create_pack_fab"),
@@ -104,13 +103,13 @@ fun PacksScreen(
                 )
                 Spacer(modifier = Modifier.height(18.dp))
                 Text(
-                    text = "لا توجد حزم ملصقات بعد",
+                    text = "No sticker packs yet",
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "ابدأ باختيار فيديو من جهازك ليحوّله التطبيق إلى أول ملصق صوتي متحرك جاهز لواتساب.",
+                    text = "Pick a video from your device to create your first animated sound sticker for WhatsApp.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -122,7 +121,7 @@ fun PacksScreen(
                 ) {
                     Icon(Icons.Rounded.VideoLibrary, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("اختر فيديو الآن", fontWeight = FontWeight.Bold)
+                    Text("Pick video now", fontWeight = FontWeight.Bold)
                 }
             }
         } else {
@@ -136,12 +135,12 @@ fun PacksScreen(
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            text = "حزم الملصقات",
+                            text = "Sticker Packs",
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
                         )
                         Text(
-                            text = "يتطلب واتساب 3 ملصقات على الأقل في كل حزمة (حتى 30 ملصقاً)",
+                            text = "WhatsApp requires 3 to 30 stickers per pack",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -262,7 +261,7 @@ private fun PackListCard(
                                     )
                                 }
                                 Text(
-                                    text = if (readyForWhatsApp) "جاهزة لواتساب" else "أضف ${3 - count} لإرسالها",
+                                    text = if (readyForWhatsApp) "Ready for WhatsApp" else "Add ${3 - count} more",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = if (readyForWhatsApp) {
@@ -282,7 +281,7 @@ private fun PackListCard(
                 }
             }
 
-            // Progress bar toward minimum / max stickers
+            // Progress bar toward minimum stickers
             LinearProgressIndicator(
                 progress = { (count / 3f).coerceIn(0f, 1f) },
                 modifier = Modifier
@@ -303,7 +302,7 @@ private fun PackListCard(
                         val preview = resolveStickerFile(pack.identifier, sticker.previewFileName)
                         AsyncImage(
                             model = preview,
-                            contentDescription = sticker.caption.ifBlank { "ملصق" },
+                            contentDescription = sticker.caption.ifBlank { "Sticker" },
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .size(54.dp)
@@ -315,7 +314,7 @@ private fun PackListCard(
             }
 
             if (readyForWhatsApp) {
-                FilledTonalButton(
+                Button(
                     onClick = onAddToWhatsApp,
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier
@@ -335,8 +334,8 @@ private fun PackListCard(
 @Composable
 fun CreatePackDialog(
     initialName: String = "",
-    title: String = "إنشاء حزمة جديدة",
-    confirmLabel: String = "إنشاء",
+    title: String = "Create new pack",
+    confirmLabel: String = "Create",
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
 ) {
@@ -348,8 +347,8 @@ fun CreatePackDialog(
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("اسم الحزمة") },
-                placeholder = { Text("مثال: ردود فعل مضحكة") },
+                label = { Text("Pack name") },
+                placeholder = { Text("e.g., Funny Reactions") },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier
@@ -367,7 +366,7 @@ fun CreatePackDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("إلغاء") }
+            TextButton(onClick = onDismiss) { Text("Cancel") }
         },
     )
 }

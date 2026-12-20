@@ -26,17 +26,17 @@ import kotlin.math.max
 import kotlin.math.min
 
 enum class QualityPreset(val labelAr: String, val startQuality: Int, val targetFps: Int) {
-    BALANCED("توازن ذكي", 68, 10),
-    HIGH("جودة عالية", 80, 12),
-    COMPACT("حجم صغير", 48, 8),
+    BALANCED("Balanced", 68, 10),
+    HIGH("High quality", 80, 12),
+    COMPACT("Compact", 48, 8),
 }
 
 enum class ConversionStage(val labelAr: String, val progress: Float) {
-    EXTRACT_FRAMES("جاري استخراج إطارات الفيديو...", 0.25f),
-    RENDER_STICKER("جاري تنسيق الملصق 512×512...", 0.50f),
-    ENCODE_WEBP("جاري ضغط WebP المتحرك لواتساب...", 0.72f),
-    ISOLATE_AUDIO("جاري عزل المقطع الصوتي...", 0.90f),
-    DONE("تم تحويل الملصق بنجاح!", 1.0f),
+    EXTRACT_FRAMES("Extracting video frames...", 0.25f),
+    RENDER_STICKER("Formatting 512x512 sticker...", 0.50f),
+    ENCODE_WEBP("Compressing animated WebP...", 0.72f),
+    ISOLATE_AUDIO("Isolating audio clip...", 0.90f),
+    DONE("Sticker ready!", 1.0f),
 }
 
 data class VideoInspection(
@@ -78,7 +78,7 @@ object VideoStickerProcessor {
             try {
                 retriever.setDataSource(context, uri)
                 val durationMs = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
-                    ?.toLongOrNull() ?: error("تعذرت قراءة مدة الفيديو")
+                    ?.toLongOrNull() ?: error("Could not read video duration")
                 val width = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)
                     ?.toIntOrNull() ?: 512
                 val height = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)
@@ -163,7 +163,7 @@ object VideoStickerProcessor {
                 durationMs = clipDurationMs,
                 frameCount = targetFrameCount,
             )
-            require(rawFrames.isNotEmpty()) { "لم يتمكن التطبيق من استخراج إطارات من هذا الفيديو" }
+            require(rawFrames.isNotEmpty()) { "Could not extract frames from this video" }
 
             onStage(ConversionStage.RENDER_STICKER)
             val styledFrames = rawFrames.map { frame ->
@@ -457,11 +457,11 @@ object VideoStickerProcessor {
                     ?.use { cursor ->
                         if (cursor.moveToFirst()) {
                             val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                            if (idx >= 0) return cursor.getString(idx) ?: "فيديو محلي"
+                            if (idx >= 0) return cursor.getString(idx) ?: "Local video"
                         }
                     }
             }
         }
-        return uri.lastPathSegment?.substringAfterLast('/')?.ifBlank { "فيديو محلي" } ?: "فيديو محلي"
+        return uri.lastPathSegment?.substringAfterLast('/')?.ifBlank { "Local video" } ?: "Local video"
     }
 }

@@ -66,7 +66,7 @@ fun formatDurationMs(ms: Long): String {
     return if (mins > 0) {
         String.format(Locale.US, "%d:%04.1f", mins, secs)
     } else {
-        String.format(Locale.US, "%.1f ث", secs)
+        String.format(Locale.US, "%.1fs", secs)
     }
 }
 
@@ -262,7 +262,7 @@ fun WhatsAppVideoPreview(
                     IconButton(onClick = { isPlaying = !isPlaying }) {
                         Icon(
                             imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                            contentDescription = if (isPlaying) "إيقاف المعاينة" else "تشغيل المعاينة",
+                            contentDescription = if (isPlaying) "Pause preview" else "Play preview",
                             tint = if (isDark) Color.White else Color(0xFF0A4A36),
                             modifier = Modifier.size(22.dp),
                         )
@@ -270,7 +270,7 @@ fun WhatsAppVideoPreview(
                     IconButton(onClick = { isMuted = !isMuted }) {
                         Icon(
                             imageVector = if (isMuted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
-                            contentDescription = "كتم أو تشغيل الصوت",
+                            contentDescription = "Mute or unmute audio",
                             tint = if (isMuted) MaterialTheme.colorScheme.error else if (isDark) Color.White else Color(0xFF0A4A36),
                             modifier = Modifier.size(20.dp),
                         )
@@ -323,7 +323,7 @@ fun AudioWaveformRangeSelector(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "البداية: ${formatDurationMs(startMs)}",
+                text = "Start: ${formatDurationMs(startMs)}",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -332,7 +332,7 @@ fun AudioWaveformRangeSelector(
                 color = MaterialTheme.colorScheme.primaryContainer,
             ) {
                 Text(
-                    text = "المدة: ${formatDurationMs(endMs - startMs)}",
+                    text = "Length: ${formatDurationMs(endMs - startMs)}",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     fontWeight = FontWeight.Bold,
@@ -340,7 +340,7 @@ fun AudioWaveformRangeSelector(
                 )
             }
             Text(
-                text = "النهاية: ${formatDurationMs(endMs)}",
+                text = "End: ${formatDurationMs(endMs)}",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

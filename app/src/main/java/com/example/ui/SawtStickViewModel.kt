@@ -143,7 +143,7 @@ class SawtStickViewModel(application: Application) : AndroidViewModel(applicatio
                 _editorState.update {
                     it.copy(
                         status = EditorStatus.Error(
-                            err.message ?: "تعذر قراءة ملف الفيديو. تأكد من سلامة الملف.",
+                            err.message ?: "Could not read video file. Please try another clip.",
                         ),
                     )
                 }
@@ -190,7 +190,7 @@ class SawtStickViewModel(application: Application) : AndroidViewModel(applicatio
                 endMs = bestEnd,
             )
         }
-        showMessage("تم عزل أقوى لحظة صوتية (${targetSeconds} ثوانٍ) تلقائياً")
+        showMessage("Isolated best audio moment (${targetSeconds}s) automatically")
         updateTrimRange(bestStart, bestEnd)
     }
 
@@ -245,13 +245,13 @@ class SawtStickViewModel(application: Application) : AndroidViewModel(applicatio
             )
             res.onSuccess { sticker ->
                 _editorState.update { it.copy(status = EditorStatus.Success(sticker)) }
-                showMessage("تم حفظ الملصق وحجم الملف ${sticker.fileSizeBytes / 1024} كيلوبايت!")
+                showMessage("Sticker saved (${sticker.fileSizeBytes / 1024} KB)!")
                 onSaved(sticker)
             }.onFailure { err ->
                 _editorState.update {
                     it.copy(
                         status = EditorStatus.Error(
-                            err.message ?: "حدث خطأ أثناء التحويل. جرّب تقصير المدة.",
+                            err.message ?: "Conversion failed. Try shortening the duration.",
                         ),
                     )
                 }
@@ -291,18 +291,18 @@ class SawtStickViewModel(application: Application) : AndroidViewModel(applicatio
                 onDownloaded(Uri.fromFile(file))
             }.onFailure { err ->
                 _linkSheetState.value = LinkSheetState.Resolved(
-                    ResolvedVideoLink.Invalid(err.message ?: "تعذر تحميل الفيديو من الرابط"),
+                    ResolvedVideoLink.Invalid(err.message ?: "Failed to download video from link"),
                 )
             }
         }
     }
 
     // Pack management
-    fun createPack(name: String, publisher: String = "صوت ستيك", onCreated: ((StickerPackEntity) -> Unit)? = null) {
+    fun createPack(name: String, publisher: String = "SoundStick", onCreated: ((StickerPackEntity) -> Unit)? = null) {
         viewModelScope.launch {
             val pack = repository.createPack(name, publisher)
             _editorState.update { it.copy(selectedPackId = pack.identifier) }
-            showMessage("تم إنشاء حزمة «${pack.name}»")
+            showMessage("Created pack \"${pack.name}\"")
             onCreated?.invoke(pack)
         }
     }
@@ -310,14 +310,14 @@ class SawtStickViewModel(application: Application) : AndroidViewModel(applicatio
     fun renamePack(packId: String, newName: String) {
         viewModelScope.launch {
             repository.renamePack(packId, newName)
-            showMessage("تم تحديث اسم الحزمة")
+            showMessage("Pack name updated")
         }
     }
 
     fun deletePack(packId: String, onDeleted: (() -> Unit)? = null) {
         viewModelScope.launch {
             repository.deletePack(packId)
-            showMessage("تم حذف الحزمة")
+            showMessage("Pack deleted")
             onDeleted?.invoke()
         }
     }
@@ -325,7 +325,7 @@ class SawtStickViewModel(application: Application) : AndroidViewModel(applicatio
     fun deleteSticker(stickerId: String) {
         viewModelScope.launch {
             repository.deleteSticker(stickerId)
-            showMessage("تم حذف الملصق")
+            showMessage("Sticker deleted")
         }
     }
 

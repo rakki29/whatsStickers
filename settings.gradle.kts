@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "SawtStick"
+rootProject.name = "SoundStick"
 
 include(":app")

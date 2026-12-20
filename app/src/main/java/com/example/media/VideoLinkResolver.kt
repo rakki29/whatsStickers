@@ -39,19 +39,19 @@ object VideoLinkResolver {
     suspend fun inspectLink(rawUrl: String): ResolvedVideoLink = withContext(Dispatchers.IO) {
         val cleaned = rawUrl.trim()
         if (cleaned.isEmpty()) {
-            return@withContext ResolvedVideoLink.Invalid("يرجى لصق رابط فيديو أولاً.")
+            return@withContext ResolvedVideoLink.Invalid("Please paste a video link first.")
         }
         val uri = runCatching { Uri.parse(cleaned) }.getOrNull()
-            ?: return@withContext ResolvedVideoLink.Invalid("الرابط غير صالح.")
+            ?: return@withContext ResolvedVideoLink.Invalid("Invalid URL.")
         val scheme = uri.scheme?.lowercase()
         if (scheme != "https" && scheme != "http") {
-            return@withContext ResolvedVideoLink.Invalid("يُقبل فقط الروابط التي تبدأ بـ https:// أو http://")
+            return@withContext ResolvedVideoLink.Invalid("Only https:// or http:// links are supported.")
         }
         val host = uri.host?.lowercase()
-            ?: return@withContext ResolvedVideoLink.Invalid("لم يتم العثور على نطاق صالح في الرابط.")
+            ?: return@withContext ResolvedVideoLink.Invalid("No valid domain found in this link.")
 
         if (isPrivateOrLocalHost(host)) {
-            return@withContext ResolvedVideoLink.Invalid("لا يمكن الوصول إلى روابط الشبكة المحلية.")
+            return@withContext ResolvedVideoLink.Invalid("Local network links are not allowed.")
         }
 
         // Detect social platforms transparently
@@ -63,7 +63,7 @@ object VideoLinkResolver {
                 title = oembed?.title,
                 authorName = oembed?.author,
                 thumbnailUrl = oembed?.thumbnailUrl,
-                explanationAr = "بسبب سياسات يوتيوب وحماية المحتوى، لا يُسمح بتحميل ملفات الفيديو مباشرة داخل التطبيق. يمكنك فتح الرابط لحفظ المقطع أو تسجيله ثم اختياره مباشرة من جهازك ليحوّله التطبيق فوراً.",
+                explanationAr = "Due to YouTube policies and content protection, direct video downloading inside the app is not allowed. Open the link to save or record the clip, then pick it from your device to convert it right away.",
             )
         }
         if (host.contains("facebook.com") || host.contains("fb.watch") || host.contains("fb.com")) {
@@ -73,7 +73,7 @@ object VideoLinkResolver {
                 title = null,
                 authorName = null,
                 thumbnailUrl = null,
-                explanationAr = "بسبب قيود الخصوصية والوصول في فيسبوك، لا يمكن سحب الفيديو تلقائياً. افتح الرابط أو احفظ الفيديو على هاتفك ثم اضغط «اختر فيديو من الجهاز» لتحويله بالصوت إلى ملصق.",
+                explanationAr = "Due to Facebook privacy and access restrictions, videos cannot be fetched automatically. Open or save the video on your device, then tap Pick from device to convert it.",
             )
         }
         if (host.contains("instagram.com") || host.contains("tiktok.com") || host.contains("x.com") || host.contains("twitter.com")) {
@@ -88,7 +88,7 @@ object VideoLinkResolver {
                 title = null,
                 authorName = null,
                 thumbnailUrl = null,
-                explanationAr = "هذا الرابط يتبع منصة $platform ولا يوفر ملف فيديو مباشر للتحميل. احفظ الفيديو في جهازك أولاً ثم استورده مباشرة إلى المحرر الذكي.",
+                explanationAr = "This link belongs to $platform and does not expose a direct downloadable video file. Save the video on your device first, then import it into the Smart Editor.",
             )
         }
 
@@ -115,7 +115,7 @@ object VideoLinkResolver {
             }
         }
 
-        ResolvedVideoLink.Invalid("هذا الرابط لا يشير إلى ملف فيديو مباشر (.mp4 / .webm). جرّب رابطاً مباشراً أو اختر الفيديو من الجهاز.")
+        ResolvedVideoLink.Invalid("This link does not point to a direct video file (.mp4 / .webm). Try a direct link or pick a video from your device.")
     }
 
     suspend fun downloadDirectVideo(
@@ -126,9 +126,9 @@ object VideoLinkResolver {
         runCatching {
             val uri = Uri.parse(url)
             val scheme = uri.scheme?.lowercase()
-            require(scheme == "https" || scheme == "http") { "رابط غير مدعوم" }
-            val host = uri.host?.lowercase() ?: error("رابط غير صالح")
-            require(!isPrivateOrLocalHost(host)) { "رابط محلي غير مسموح" }
+            require(scheme == "https" || scheme == "http") { "Unsupported URL scheme" }
+            val host = uri.host?.lowercase() ?: error("Invalid link")
+            require(!isPrivateOrLocalHost(host)) { "Local link is not allowed" }
 
             val cacheDir = File(context.cacheDir, "video_cache").apply { mkdirs() }
             val outFile = File(cacheDir, "link_${System.currentTimeMillis()}.mp4")
@@ -136,12 +136,12 @@ object VideoLinkResolver {
             val request = Request.Builder().url(url).get().build()
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
-                    error("تعذر تحميل الفيديو (HTTP ${response.code})")
+                    error("Failed to download video (HTTP ${response.code})")
                 }
-                val body = response.body ?: error("استجابة فارغة من الخادم")
+                val body = response.body ?: error("Empty response from server")
                 val contentLength = body.contentLength()
                 if (contentLength > MAX_DOWNLOAD_BYTES) {
-                    error("حجم الفيديو أكبر من الحد المسموح (50 ميجابايت)")
+                    error("Video exceeds the maximum allowed size (50 MB)")
                 }
 
                 body.byteStream().use { input ->
@@ -154,7 +154,7 @@ object VideoLinkResolver {
                             total += read
                             if (total > MAX_DOWNLOAD_BYTES) {
                                 outFile.delete()
-                                error("تجاوز الفيديو الحد الأقصى المسموح (50 ميجابايت)")
+                                error("Video exceeded the maximum allowed size (50 MB)")
                             }
                             output.write(buffer, 0, read)
                             if (contentLength > 0) {

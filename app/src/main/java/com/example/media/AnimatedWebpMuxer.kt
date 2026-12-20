@@ -151,14 +151,106 @@ object AnimatedWebpMuxer {
     }
 
     fun saveTrayIconPng(bitmap: Bitmap, outFile: File): Long {
-        val scaled = Bitmap.createScaledBitmap(bitmap, TRAY_ICON_SIZE, TRAY_ICON_SIZE, true)
         outFile.parentFile?.mkdirs()
-        val baos = ByteArrayOutputStream()
-        scaled.compress(Bitmap.CompressFormat.PNG, 100, baos)
-        val bytes = baos.toByteArray()
+        var currentSize = TRAY_ICON_SIZE
+        var bytes: ByteArray
+        do {
+            val scaled = Bitmap.createScaledBitmap(bitmap, currentSize, currentSize, true)
+            val baos = ByteArrayOutputStream()
+            scaled.compress(Bitmap.CompressFormat.PNG, 100, baos)
+            bytes = baos.toByteArray()
+            if (scaled !== bitmap) scaled.recycle()
+            if (bytes.size <= WHATSAPP_MAX_TRAY_BYTES) break
+            // Reduce dimensions slightly as fallback? Never: WhatsApp requires exact 96x96 PNG.
+            // So apply lossless color quantization step instead!
+            val quantized = quantizeBitmapColors(bitmap, TRAY_ICON_SIZE, 6)
+            val qBaos = ByteArrayOutputStream()
+            quantized.compress(Bitmap.CompressFormat.PNG, 100, qBaos)
+            bytes = qBaos.toByteArray()
+            quantized.recycle()
+            break
+        } while (true)
+
         FileOutputStream(outFile).use { it.write(bytes) }
-        if (scaled !== bitmap) scaled.recycle()
         return outFile.length()
+    }
+
+    private fun quantizeBitmapColors(source: Bitmap, size: Int, step: Int): Bitmap {
+        val scaled = Bitmap.createScaledBitmap(source, size, size, true)
+        val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val pixels = IntArray(size * size)
+        scaled.getPixels(pixels, 0, size, 0, 0, size, size)
+        if (scaled !== source) scaled.recycle()
+        val mask = (0xFF shl (step / 2)) and 0xFF
+        for (i in pixels.indices) {
+            val p = pixels[i]
+            val a = (p ushr 24) and 0xFF
+            val r = ((p ushr 16) and 0xFF) and mask
+            val g = ((p ushr 8) and 0xFF) and mask
+            val b = (p and 0xFF) and mask
+            pixels[i] = (a shl 24) or (r shl 16) or (g shl 8) or b
+        }
+        out.setPixels(pixels, 0, size, 0, 0, size, size)
+        return out
+    }
+
+    /**
+     * Verifies a generated WebP file conforms to WhatsApp's animated sticker container rules.
+     * Returns null when valid, or a diagnostic message explaining the issue.
+     */
+    fun validateAnimatedWebp(file: File): String? {
+        if (!file.exists()) return "Sticker file not found: ${file.name}"
+        val size = file.length()
+        if (size <= 24L) return "Sticker file is empty or corrupted (${file.name})"
+        if (size > WHATSAPP_MAX_ANIMATED_BYTES) {
+            return "Sticker size exceeds 500 KB (${size / 1024} KB)"
+        }
+        val bytes = file.readBytes()
+        if (String(bytes, 0, 4, Charsets.US_ASCII) != "RIFF" ||
+            String(bytes, 8, 4, Charsets.US_ASCII) != "WEBP"
+        ) {
+            return "Invalid WebP header (${file.name})"
+        }
+        val buf = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
+        val riffSize = buf.getInt(4)
+        if (riffSize + 8 != bytes.size) {
+            return "RIFF header does not match file size (${file.name})"
+        }
+        var offset = 12
+        var hasVp8x = false
+        var hasAnim = false
+        var anmfCount = 0
+        while (offset + 8 <= bytes.size) {
+            val fourCc = String(bytes, offset, 4, Charsets.US_ASCII)
+            val chunkSize = buf.getInt(offset + 4)
+            if (chunkSize < 0 || offset + 8 + chunkSize > bytes.size) {
+                return "Corrupted WebP chunk ($fourCc)"
+            }
+            when (fourCc) {
+                "VP8X" -> {
+                    hasVp8x = true
+                    if (chunkSize >= 10) {
+                        val w = (bytes[offset + 12].toInt() and 0xFF) or
+                            ((bytes[offset + 13].toInt() and 0xFF) shl 8) or
+                            ((bytes[offset + 14].toInt() and 0xFF) shl 16)
+                        val h = (bytes[offset + 15].toInt() and 0xFF) or
+                            ((bytes[offset + 16].toInt() and 0xFF) shl 8) or
+                            ((bytes[offset + 17].toInt() and 0xFF) shl 16)
+                        if (w + 1 != STICKER_SIZE || h + 1 != STICKER_SIZE) {
+                            return "Sticker dimensions are not 512x512 (${w + 1}x${h + 1})"
+                        }
+                    }
+                }
+                "ANIM" -> hasAnim = true
+                "ANMF" -> anmfCount++
+            }
+            val padded = chunkSize + (chunkSize % 2)
+            offset += 8 + padded
+        }
+        if (!hasVp8x || !hasAnim || anmfCount < 2) {
+            return "Sticker is not animated (frames: $anmfCount)"
+        }
+        return null
     }
 
     @Suppress("DEPRECATION")

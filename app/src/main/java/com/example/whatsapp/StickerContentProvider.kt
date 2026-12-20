@@ -53,10 +53,15 @@ class StickerContentProvider : ContentProvider() {
                 val packId = uri.lastPathSegment ?: return emptyStickersCursor(uri)
                 val stickers = dao.getStickersForPackSync(packId)
                 val cursor = MatrixCursor(
-                    arrayOf(STICKER_FILE_NAME_IN_QUERY, STICKER_FILE_EMOJI_IN_QUERY),
+                    arrayOf(
+                        STICKER_FILE_NAME_IN_QUERY,
+                        STICKER_FILE_EMOJI_IN_QUERY,
+                        STICKER_ACCESSIBILITY_TEXT_IN_QUERY,
+                    ),
                 )
                 for (sticker in stickers) {
-                    cursor.addRow(arrayOf(sticker.webpFileName, sticker.emojisCsv))
+                    val accessText = sticker.caption.ifBlank { "Animated sticker" }
+                    cursor.addRow(arrayOf(sticker.webpFileName, sticker.emojisCsv, accessText))
                 }
                 cursor.setNotificationUri(ctx.contentResolver, uri)
                 cursor
@@ -89,7 +94,7 @@ class StickerContentProvider : ContentProvider() {
         }
 
         val pfd = ParcelFileDescriptor.open(targetFile, ParcelFileDescriptor.MODE_READ_ONLY)
-        return AssetFileDescriptor(pfd, 0L, AssetFileDescriptor.UNKNOWN_LENGTH)
+        return AssetFileDescriptor(pfd, 0L, targetFile.length())
     }
 
     override fun getType(uri: Uri): String {
@@ -158,7 +163,13 @@ class StickerContentProvider : ContentProvider() {
     }
 
     private fun emptyStickersCursor(uri: Uri): Cursor {
-        val cursor = MatrixCursor(arrayOf(STICKER_FILE_NAME_IN_QUERY, STICKER_FILE_EMOJI_IN_QUERY))
+        val cursor = MatrixCursor(
+            arrayOf(
+                STICKER_FILE_NAME_IN_QUERY,
+                STICKER_FILE_EMOJI_IN_QUERY,
+                STICKER_ACCESSIBILITY_TEXT_IN_QUERY,
+            ),
+        )
         context?.contentResolver?.let { cursor.setNotificationUri(it, uri) }
         return cursor
     }
@@ -184,6 +195,7 @@ class StickerContentProvider : ContentProvider() {
 
         const val STICKER_FILE_NAME_IN_QUERY = "sticker_file_name"
         const val STICKER_FILE_EMOJI_IN_QUERY = "sticker_emoji"
+        const val STICKER_ACCESSIBILITY_TEXT_IN_QUERY = "sticker_accessibility_text"
 
         private const val CODE_METADATA = 1
         private const val CODE_METADATA_SINGLE = 2

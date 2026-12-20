@@ -102,12 +102,12 @@ fun LinkImportSheet(
                 }
                 Column {
                     Text(
-                        text = "استيراد فيديو من رابط",
+                        text = "Import video from link",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        text = "روابط MP4 / WebM المباشرة أو معاينة YouTube و Facebook",
+                        text = "Direct MP4 / WebM links or YouTube & Facebook preview",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -117,7 +117,7 @@ fun LinkImportSheet(
             OutlinedTextField(
                 value = urlText,
                 onValueChange = { urlText = it },
-                label = { Text("الصق رابط الفيديو هنا") },
+                label = { Text("Paste video link here") },
                 placeholder = { Text("https://example.com/clip.mp4") },
                 singleLine = true,
                 shape = RoundedCornerShape(16.dp),
@@ -130,7 +130,7 @@ fun LinkImportSheet(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.ContentPaste,
-                            contentDescription = "لصق من الحافظة",
+                            contentDescription = "Paste from clipboard",
                         )
                     }
                 },
@@ -155,9 +155,9 @@ fun LinkImportSheet(
                         modifier = Modifier.size(20.dp),
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("جاري فحص الرابط...")
+                    Text("Checking link...")
                 } else {
-                    Text("فحص الرابط", fontWeight = FontWeight.Bold)
+                    Text("Check link", fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -173,7 +173,7 @@ fun LinkImportSheet(
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Text(
-                                text = "جاري تحميل الفيديو... ${(state.progress * 100).toInt()}%",
+                                text = "Downloading video... ${(state.progress * 100).toInt()}%",
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                             )
@@ -201,7 +201,7 @@ fun LinkImportSheet(
                                     verticalArrangement = Arrangement.spacedBy(10.dp),
                                 ) {
                                     Text(
-                                        text = "رابط فيديو مباشر جاهز للتحويل!",
+                                        text = "Direct video link ready to convert!",
                                         style = MaterialTheme.typography.titleSmall,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                                         fontWeight = FontWeight.Bold,
@@ -222,7 +222,7 @@ fun LinkImportSheet(
                                     ) {
                                         Icon(Icons.Rounded.Download, contentDescription = null)
                                         Spacer(modifier = Modifier.width(8.dp))
-                                        Text("تحميل وفتح في المحرر الذكي")
+                                        Text("Download & open in editor")
                                     }
                                 }
                             }
@@ -260,7 +260,7 @@ fun LinkImportSheet(
                                             modifier = Modifier.size(20.dp),
                                         )
                                         Text(
-                                            text = result.title ?: "رابط ${result.platformNameAr}",
+                                            text = result.title ?: "${result.platformNameAr} link",
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.Bold,
                                             maxLines = 2,
@@ -295,7 +295,7 @@ fun LinkImportSheet(
                                                 modifier = Modifier.size(18.dp),
                                             )
                                             Spacer(modifier = Modifier.width(6.dp))
-                                            Text("فتح الرابط")
+                                            Text("Open link")
                                         }
                                         Button(
                                             onClick = {
@@ -316,7 +316,7 @@ fun LinkImportSheet(
                                                 modifier = Modifier.size(18.dp),
                                             )
                                             Spacer(modifier = Modifier.width(6.dp))
-                                            Text("من الجهاز")
+                                            Text("From device")
                                         }
                                     }
                                 }
@@ -359,7 +359,7 @@ fun LinkImportSheet(
                             .padding(12.dp),
                     ) {
                         Text(
-                            text = "نصيحة: يدعم التطبيق التحميل المباشر لروابط الفيديو (.mp4 / .webm). أما روابط YouTube و Facebook فيتم عرض تفاصيلها مع زر فتح سريع أو استيراد المقطع من جهازك.",
+                            text = "Tip: Direct video links (.mp4 / .webm) download right into the editor. YouTube and Facebook links show metadata with quick open and device import actions.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

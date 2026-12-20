@@ -1,7 +1,6 @@
 package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -94,7 +93,7 @@ fun EditorScreen(
                 title = {
                     Column {
                         Text(
-                            text = "المحرر الذكي",
+                            text = "Smart Editor",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                         )
@@ -190,7 +189,7 @@ fun EditorScreen(
                     ) {
                         CircularProgressIndicator(modifier = Modifier.size(44.dp))
                         Text(
-                            text = "جاري تحليل الصوت واختيار أنسب لحظة...",
+                            text = "Analyzing audio & selecting best moment...",
                             style = MaterialTheme.typography.titleMedium,
                         )
                     }
@@ -220,7 +219,7 @@ fun EditorScreen(
                             style = MaterialTheme.typography.titleMedium,
                         )
                         Button(onClick = onBack, shape = RoundedCornerShape(14.dp)) {
-                            Text("العودة")
+                            Text("Go back")
                         }
                     }
                 }
@@ -272,7 +271,7 @@ fun EditorScreen(
                                             tint = MaterialTheme.colorScheme.primary,
                                         )
                                         Text(
-                                            text = if (inspection.hasAudio) "موجة الصوت الفعلية" else "فيديو بدون مسار صوتي",
+                                            text = if (inspection.hasAudio) "Live audio waveform" else "No audio track detected",
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.Bold,
                                         )
@@ -291,7 +290,7 @@ fun EditorScreen(
                                             modifier = Modifier.size(16.dp),
                                         )
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("اختيار ذكي")
+                                        Text("Smart pick")
                                     }
                                 }
 
@@ -303,9 +302,8 @@ fun EditorScreen(
                                     onRangeChange = onRangeChange,
                                 )
 
-                                // Quick target durations
                                 Text(
-                                    text = "مدة الملصق المفضلة (حد واتساب: 10 ثوانٍ)",
+                                    text = "Preferred clip length (WhatsApp limit: 10s)",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -315,7 +313,7 @@ fun EditorScreen(
                                         FilterChip(
                                             selected = selected,
                                             onClick = { onSmartAutoSelect(sec) },
-                                            label = { Text("$sec ثوانٍ") },
+                                            label = { Text("${sec}s") },
                                             leadingIcon = if (selected) {
                                                 { Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
                                             } else null,
@@ -338,15 +336,15 @@ fun EditorScreen(
                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
                                 Text(
-                                    text = "تنسيق الملصق والنص",
+                                    text = "Sticker style & caption",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                 )
                                 OutlinedTextField(
                                     value = state.caption,
                                     onValueChange = onCaptionChange,
-                                    label = { Text("نص قصير على الملصق (اختياري)") },
-                                    placeholder = { Text("مثال: هههه مستحيل!") },
+                                    label = { Text("Short caption (optional)") },
+                                    placeholder = { Text("e.g., No way!") },
                                     singleLine = true,
                                     shape = RoundedCornerShape(14.dp),
                                     modifier = Modifier
@@ -359,14 +357,14 @@ fun EditorScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    Column {
+                                    Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                                         Text(
-                                            text = "إطار أبيض بحواف دائرية",
+                                            text = "Rounded white border",
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.Medium,
                                         )
                                         Text(
-                                            text = "يمنح الملصق مظهراً بارزاً في محادثات واتساب",
+                                            text = "Gives your sticker a crisp die-cut look in WhatsApp chats",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
@@ -378,7 +376,7 @@ fun EditorScreen(
                                 }
 
                                 Text(
-                                    text = "جودة الضغط (تُضبط تلقائياً تحت 500 KB)",
+                                    text = "Compression quality (auto-tuned under 500 KB)",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -394,7 +392,7 @@ fun EditorScreen(
                                 }
 
                                 Text(
-                                    text = "رموز تعبيرية مرتبطة بالملصق",
+                                    text = "Emoji tags",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -429,7 +427,7 @@ fun EditorScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Text(
-                                        text = "اختر حزمة الحفظ",
+                                        text = "Save to pack",
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Bold,
                                     )
@@ -440,7 +438,7 @@ fun EditorScreen(
                                     ) {
                                         Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("حزمة جديدة")
+                                        Text("New pack")
                                     }
                                 }
 
@@ -477,7 +475,7 @@ fun EditorScreen(
                                     modifier = Modifier.size(18.dp),
                                 )
                                 Text(
-                                    text = "ينتج التطبيق ملف WebP متحرك متوافق مع حزم واتساب الرسمية، بالإضافة إلى مقطع MP4 مربع معزول بالصوت للمشاركة المباشرة بالصوت داخل المحادثات.",
+                                    text = "Creates an animated WebP file compatible with official WhatsApp sticker packs, plus a matching square MP4 clip with isolated audio for instant sound sharing.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 )

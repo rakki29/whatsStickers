@@ -106,13 +106,13 @@ fun PackDetailScreen(
                 title = {
                     Column {
                         Text(
-                            text = pack?.name ?: "الحزمة",
+                            text = pack?.name ?: "Pack",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                         )
                         Text(
-                            text = "${stickers.size} / 30 ملصق متحرك",
+                            text = "${stickers.size} / 30 animated stickers",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -129,12 +129,12 @@ fun PackDetailScreen(
                 actions = {
                     if (pack != null) {
                         IconButton(onClick = { showRenameDialog = true }) {
-                            Icon(Icons.Rounded.Edit, contentDescription = "تعديل اسم الحزمة")
+                            Icon(Icons.Rounded.Edit, contentDescription = "Rename pack")
                         }
                         IconButton(onClick = { showDeletePackDialog = true }) {
                             Icon(
                                 Icons.Rounded.DeleteOutline,
-                                contentDescription = "حذف الحزمة",
+                                contentDescription = "Delete pack",
                                 tint = MaterialTheme.colorScheme.error,
                             )
                         }
@@ -160,7 +160,7 @@ fun PackDetailScreen(
                     ) {
                         if (!canPush) {
                             Text(
-                                text = "أضف ${3 - stickers.size} ملصقاً على الأقل ليقبل واتساب استيراد هذه الحزمة",
+                                text = "Add ${3 - stickers.size} more sticker(s) before pushing this pack to WhatsApp",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.secondary,
                                 fontWeight = FontWeight.Bold,
@@ -177,7 +177,7 @@ fun PackDetailScreen(
                             ) {
                                 Icon(Icons.Rounded.Add, contentDescription = null)
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("أضف فيديو")
+                                Text("Add video")
                             }
                             Button(
                                 onClick = {
@@ -229,12 +229,12 @@ fun PackDetailScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(
-                        text = "الحزمة فارغة حالياً",
+                        text = "This pack is empty",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        text = "اضغط على «أضف فيديو» لتحويل أول ملصق صوتي وحفظه هنا.",
+                        text = "Tap \"Add video\" to convert your first sound sticker here.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -270,7 +270,7 @@ fun PackDetailScreen(
                             ) {
                                 AsyncImage(
                                     model = previewFile,
-                                    contentDescription = sticker.caption.ifBlank { "ملصق" },
+                                    contentDescription = sticker.caption.ifBlank { "Sticker" },
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize(),
                                 )
@@ -323,8 +323,8 @@ fun PackDetailScreen(
     if (showRenameDialog && pack != null) {
         CreatePackDialog(
             initialName = pack.name,
-            title = "تعديل اسم الحزمة",
-            confirmLabel = "حفظ",
+            title = "Rename pack",
+            confirmLabel = "Save",
             onDismiss = { showRenameDialog = false },
             onConfirm = { newName ->
                 onRenamePack(newName)
@@ -336,8 +336,8 @@ fun PackDetailScreen(
     if (showDeletePackDialog) {
         AlertDialog(
             onDismissRequest = { showDeletePackDialog = false },
-            title = { Text("حذف الحزمة؟", fontWeight = FontWeight.Bold) },
-            text = { Text("سيتم حذف الحزمة وجميع الملصقات الصوتية داخلها من الجهاز.") },
+            title = { Text("Delete pack?", fontWeight = FontWeight.Bold) },
+            text = { Text("This will delete the pack and all stickers inside it from your device.") },
             confirmButton = {
                 Button(
                     onClick = {
@@ -346,11 +346,11 @@ fun PackDetailScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                 ) {
-                    Text("حذف")
+                    Text("Delete")
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDeletePackDialog = false }) { Text("إلغاء") }
+                TextButton(onClick = { showDeletePackDialog = false }) { Text("Cancel") }
             },
         )
     }
@@ -426,7 +426,7 @@ fun StickerPreviewSheet(
                 } else {
                     AsyncImage(
                         model = previewFile,
-                        contentDescription = sticker.caption.ifBlank { "معاينة الملصق" },
+                        contentDescription = sticker.caption.ifBlank { "Sticker preview" },
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -454,7 +454,7 @@ fun StickerPreviewSheet(
                     color = MaterialTheme.colorScheme.surfaceVariant,
                 ) {
                     Text(
-                        text = "${formatDurationMs(sticker.durationMs)} • ${sticker.frameCount} إطار",
+                        text = "${formatDurationMs(sticker.durationMs)} • ${sticker.frameCount} frames",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
@@ -511,7 +511,7 @@ fun StickerPreviewSheet(
             ) {
                 Icon(Icons.Rounded.DeleteOutline, contentDescription = stringResource(R.string.cd_delete_sticker))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("حذف الملصق")
+                Text("Delete sticker")
             }
         }
     }
